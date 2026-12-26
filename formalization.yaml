@@ -1,0 +1,67 @@
+version: "v0.4"
+
+project:
+  name: "Exact settlement of the transfer paradox in a fixed exchange economy"
+  description: >-
+    For every rational multivariate polynomial in a policy parameter and finitely many
+    witness variables, there is one finite Leontief exchange economy with rational
+    recipes and initial endowments. Vary only the amount that a designated donor gives
+    a designated recipient of one good. The no-gift equilibrium is unique. At each
+    positive gift up to one, the two possible pairs of equilibrium utility changes
+    are (t, -t/4) and (-t, t/4), and both occur. At a positive rational gift t, some
+    equilibrium with the first welfare outcome can be delivered in common lots
+    exactly when the prescribed polynomial has a rational witness at t.
+  authors: ["Bo Cowgill"]
+  responsible_maintainers: ["Bo Cowgill"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["econ.TH"]
+  msc2020: ["91B50"]
+
+sources:
+  - title: "Can a transfer hurt its recipient in a market that settles in finite lots?"
+    authors: ["Bo Cowgill"]
+    type: "original-proof"
+    relationship: "other"
+    note: "The supplied exact-settlement research note, Sections 3–5. This entry states the arbitrary-polynomial Leontief construction."
+  - title: "On the Transfer Paradox"
+    authors: ["Herakles M. Polemarchakis"]
+    type: "paper"
+    relationship: "background"
+    location: "https://www.polemarchakis.org/a23-tpd.pdf"
+    note: "Background on transfers that benefit the donor and hurt the recipient."
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.36.0 and Mathlib."
+  notes: "Codex assisted with the Lean formalization and package verification."
+  spend_usd: "not tracked"
+
+status:
+  scope: "The fixed Leontief market, unique benchmark, both welfare responses and exact rational settlement criterion for each supplied rational polynomial."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["Classical.choice", "propext", "Quot.sound"]
+
+fidelity:
+  divergences: >-
+    The entry concerns arbitrary input polynomials over the rationals. Common lots can
+    use any positive integer denominator and supporting prices are real. The source
+    also considers computably enumerable sets via a separate arithmetic result, binary
+    subdivisions, and different utility regularity. These variants are outside the
+    compared theorem.
+
+review:
+  status: "agent-reviewed"
+  notes: "Human review of the prepared snapshot is pending."
+
+alignment:
+  namespace: "ExactSettlement"
+  statements:
+    - source: "Research note, Sections 3–5, arbitrary-polynomial Leontief construction"
+      lean: "ExactSettlement.arbitrary_polynomial_fixed_market"
+      module: "Solution"
+      status: "proved"

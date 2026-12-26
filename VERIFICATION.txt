@@ -1,26 +1,42 @@
-Lean verification for the exact delivery and transfer paradox checkpoint
-
 Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
 
-$ lake --wfail build ExactSettlement
-✔ [6390/6392] Built ExactSettlement (738ms)
-Build completed successfully (6392 jobs).
+$ lake --wfail build ExactSettlement Challenge Solution
+✔ [6398/6424] Built ExactSettlement.Bilateral (842ms)
+✔ [6400/6424] Built Challenge (856ms)
+✔ [6403/6424] Built ExactSettlement.Compiler (1.3s)
+✔ [6405/6424] Built ExactSettlement.Policy (1.3s)
+✔ [6409/6424] Built ExactSettlement.Households (1.8s)
+✔ [6411/6424] Built ExactSettlement.Market (1.2s)
+✔ [6413/6424] Built ExactSettlement.Scaled (1.2s)
+✔ [6415/6424] Built ExactSettlement.Observables (1.2s)
+✔ [6417/6424] Built ExactSettlement.FixedMarket (3.4s)
+✔ [6419/6424] Built ExactSettlement (850ms)
+✔ [6422/6424] Built Solution (848ms)
+Build completed successfully (6424 jobs).
 
 Lean axiom audit
-'ExactSettlement.ThreeTrader.equilibrium_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ExactSettlement.ThreeTrader.strict_reversal' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ExactSettlement.ThreeTrader.ten_no_exact_settlement' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ExactSettlement.ThreeTrader.fourteen_exact_settlement' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ExactSettlement.ThreeTrader.exists_settlement_iff_isSquare_discriminant' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'ExactSettlement.ThreeTrader.exists_settleable_gift_between' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ExactSettlement.ThreeTrader.exists_unsettleable_gift_between' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'ExactSettlement.BoundedEquation.exists_bounded_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ExactSettlement.Boundary.exists_chart_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ExactSettlement.Simplex.exists_equilibrium_iff_physical_excess_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'ExactSettlement.isEquilibrium_changeUnits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactSettlement.arbitrary_polynomial_fixed_market' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactSettlement.Encoding.exists_realEquation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactSettlement.Policy.Program.chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactSettlement.Policy.Program.exists_raw_equilibrium_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactSettlement.Policy.Program.settlement_recovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactSettlement.Policy.Program.settlement_of_rational_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ python3 scripts/verify-comparator.py --local
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+Build completed successfully (2682 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, ExactSettlement.arbitrary_polynomial_fixed_market, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+Build completed successfully (6416 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, ExactSettlement.arbitrary_polynomial_fixed_market, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 20965 declarations (--verified)
+con-ron kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!

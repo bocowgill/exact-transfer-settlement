@@ -1,41 +1,49 @@
-# Exact delivery and the transfer paradox
+# Exact settlement of the transfer paradox in a fixed exchange economy
 
-This Lean 4 project formalizes the three-trader example in the exact-settlement note and
-develops the arbitrary-polynomial market construction. Households maximize Leontief utility
-against all affordable nonnegative real bundles. Exact settlement means there is one
-positive integer N such that every net trade is a multiple of 1/N.
+**Author:** Bo Cowgill
 
-## Three-trader result
+A gift can benefit the donor and hurt the recipient at competitive equilibrium. This
+project asks when that reversal can be delivered exactly if everyone must trade in
+whole numbers of lots with one common lot size.
 
-For every gift in [0,20), Lean verifies existence and uniqueness of the normalized real
-equilibrium. Every positive gift in that range makes the donor better off and the recipient
-worse off relative to the no-gift equilibrium. For rational gifts, an exact settlement
-exists exactly when the discriminant of the clearing equation is a rational square.
+For any rational multivariate polynomial $P(t,r)$, the proof constructs one finite
+Leontief exchange economy with rational recipes and initial endowments. The identities
+of the two transfer parties and the good they transfer are fixed. Only the gift amount
+$t$ varies. The no-gift equilibrium is unique. At each $0<t\le 1$, both
+$(t,-t/4)$ and $(-t,t/4)$ occur as the donor's and recipient's utility changes,
+and those are the only possible pairs. At a rational gift $t$ in that interval, the
+first outcome is exactly settleable at a competitive equilibrium if and only if
+$P(t,r)=0$ for some rational $r$. An exact settlement uses one positive integer
+denominator for all net trades. Households optimize over real affordable bundles,
+and equilibrium prices in the settlement test may be arbitrary real prices.
 
-- Gift 10 has a real equilibrium, with iron price ratio (5 + √65)/20. No equilibrium
-  allocation at that gift can settle at any common lot size.
-- Gift 14 has the integer equilibrium allocation ((48,96), (56,56), (16,48)). It settles
-  in whole units.
-- Every open subinterval of (0,20) contains a rational gift of each kind.
+[Challenge statement](Challenge.lean) · [Lean proof](ExactSettlement/FixedMarket.lean) ·
+[Mathematical proof outline](PROOF.md)
 
-The economy's endowment and utility calibration is adapted from Kenju Kamei's
-*Transfer paradox in a general equilibrium economy: An experimental investigation*,
-Table 1 and Appendix I. The exact-settlement analysis follows the research note.
-[Source calibration](https://ideas.repec.org/p/pra/mprapa/111307.html)
+## Source and scope
 
-## General construction
+The formalization follows Sections 3–5 of the exact-settlement research note,
+*Can a transfer hurt its recipient in a market that settles in finite lots?*
+Codex assisted with the Lean formalization and package verification. The
+compared result is the arbitrary-polynomial Leontief theorem. Sections of the research
+note on binary lots and alternative utility classes are outside that result.
+The arbitrary-enumerable-set formulation additionally uses a Diophantine
+representation theorem. [Arithmetic source](https://arxiv.org/abs/2611.16130v2)
 
-Lean verifies the rational-witness equivalence for the bounded polynomial and the real
-existence and uniform bounds. It also verifies the reduction from competitive equilibrium
-to an affine price chart, the coordinate conditions for the local instructions, and the
-compactness step excluding the upper simplex face. The chart characterization takes
-precise hypotheses on the compiled instructions. Constructing and verifying those
-instructions as one finite exchange economy for every input polynomial is still in progress.
+The project also contains the three-trader example calibrated from Kamei. A gift of 10
+cannot be settled exactly at its real equilibrium. A gift of 14 settles in whole units.
+Both gifts produce the reversal. [Example](ExactSettlement/ThreeTrader.lean) ·
+[Kamei's paper](https://ideas.repec.org/p/pra/mprapa/111307.html)
 
-[Source map and handoff](HANDOFF.md)
+## Replay
 
-## Build
+The project pins Lean 4.36.0 and Mathlib. In a fresh checkout run:
 
-The project pins Lean 4.36.0 and Mathlib. With the matching dependencies cached, run
-`lake --wfail build ExactSettlement`. For a fresh checkout, fetch the Mathlib cache first
-with `lake exe cache get`.
+```sh
+lake exe cache get
+lake --wfail build ExactSettlement Challenge Solution
+```
+
+On Linux with Bubblewrap, run `python3 scripts/verify-comparator.py`. Comparator checks the
+Solution with Lean, con-ron and NanoDa. The trusted local macOS command is
+`python3 scripts/verify-comparator.py --local`, which disables Comparator sandboxing.

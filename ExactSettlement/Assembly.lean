@@ -169,37 +169,33 @@ for small positive auxiliary weight. This statement is conditional on building t
 instructions for the supplied polynomial. -/
 theorem exists_chart_characterization [Fintype P] [Fintype A] {R B : ℝ}
     (hR : 7 * (Fintype.card P : ℝ) < R) (hB : 1 ≤ B)
-    {H : ℝ → (P → ℝ) → ℝ} (hH : Continuous fun s : ℝ × (P → ℝ) ↦ H s.1 s.2)
+    {H : ℝ → (P → ℝ) → ℝ} {F : State P A → P → ℝ} (hF : Continuous F)
     (hHnonneg : ∀ t x, 0 ≤ H t x)
     (hHbox : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x, H t x = 0 → ∀ i, x i ∈ Set.Icc 2 8)
     {G : State P A → A → ℝ} (hG : Continuous G)
     (run : ℝ → (P → ℝ) → (A → ℝ))
+    (halign : ∀ s : State P A, s.1 ∈ Set.Icc 0 1 → (∀ i, 1 ≤ s.2.1 i) →
+      primaryUse s ≤ R → s.2.2 = run s.1 s.2.1 → ∀ i,
+      F s i = primaryExcess (H s.1 s.2.1) (s.2.1 i))
     (hbound : ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ s μ,
-      OnUpperFace R (chartPrimaryExcess H) G ε s μ → ∀ j, s.2.2 j ≤ B)
+      OnUpperFace R F G ε s μ → ∀ j, s.2.2 j ≤ B)
     (hexact : ∀ s : State P A, s.1 ∈ Set.Icc 0 1 → (∀ i, 1 ≤ s.2.1 i) →
+      primaryUse s ≤ R →
       (∀ j, 1 ≤ s.2.2 j) → (∀ j, Gates.SatisfiesMultiplier (s.2.2 j) (G s j) 0) →
       s.2.2 = run s.1 s.2.1)
     (hrun : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x, (∀ i : P, x i ∈ Set.Icc 2 8) →
       ∀ j : A, run t x j ∈ Set.Icc 1 B ∧ G (t, x, run t x) j = 0) :
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ → ∀ s μ,
-      FeasibleChart R (chartPrimaryExcess H) G ε s μ ↔
+      FeasibleChart R F G ε s μ ↔
         s.1 ∈ Set.Icc 0 1 ∧ (H s.1 s.2.1 = 0 ∨ s.2.1 = fun _ ↦ 5) ∧
           s.2.2 = run s.1 s.2.1 ∧ μ = 0 := by
   have hRpos : 0 < R := lt_of_le_of_lt (by positivity) hR
-  have hF : Continuous (chartPrimaryExcess (A := A) H) := by
-    apply continuous_pi
-    intro i
-    have hcont : Continuous (fun s : State P A ↦ H s.1 s.2.1) :=
-      hH.comp (continuous_fst.prodMk (continuous_fst.comp continuous_snd))
-    unfold chartPrimaryExcess
-    exact Continuous.div (by fun_prop) (by fun_prop) fun s ↦
-      (by linarith [le_max_left (1 : ℝ) (s.2.1 i)] : 0 < 1 + max 1 (s.2.1 i)).ne'
   obtain ⟨η, hη, hexclude⟩ :=
     exists_upper_face_exclusion hRpos hB hF hG hbound
-      (fun s ht hx _ hu _ ↦ by
+      (fun s ht hx hy hu hg ↦ by
         obtain ⟨i, hi, hneg⟩ := primary_negative_on_full_capacity hR hu
           (hHnonneg s.1 s.2.1) (fun h i ↦ (hHbox s.1 ht s.2.1 h i).2)
-        exact ⟨i, hi, (chartPrimaryExcess_eq (hx i)).symm ▸ hneg⟩)
+        exact ⟨i, hi, (halign s ht hx hu.le (hexact s ht hx hu.le hy hg) i).symm ▸ hneg⟩)
   let C : ℝ := (Fintype.card A : ℝ) * (B - 1)
   have hC : 0 ≤ C := mul_nonneg (by positivity) (by linarith)
   let δ := (R - 7 * (Fintype.card P : ℝ)) / (2 * (1 + C))
@@ -215,12 +211,16 @@ theorem exists_chart_characterization [Fintype P] [Fintype A] {R B : ℝ}
     have hμ := h.slack hslack
     have haux (j : A) : Gates.SatisfiesMultiplier (s.2.2 j) (G s j) 0 := by
       simpa [hμ] using h.auxiliary j
+    have hprim : primaryUse s ≤ R := le_trans (le_add_of_nonneg_right
+      (mul_nonneg hε.le (Finset.sum_nonneg fun j _ ↦ sub_nonneg.mpr (h.auxiliary_ge j))))
+      h.capacity_le
+    have hyrun := hexact s h.gift h.primary_ge hprim h.auxiliary_ge haux
     have hp (i : P) : Gates.SatisfiesMultiplier (s.2.1 i)
         (primaryExcess (H s.1 s.2.1) (s.2.1 i)) 0 := by
-      simpa [hμ, chartPrimaryExcess_eq (h.primary_ge i)] using h.primary i
+      simpa [hμ, halign s h.gift h.primary_ge hprim hyrun i] using h.primary i
     have hzeros := (primary_zero_of_multiplier_zero (hHnonneg s.1 s.2.1) h.primary_ge
       (fun h0 i ↦ (hHbox s.1 h.gift s.2.1 h0 i).1) hp).2
-    refine ⟨h.gift, ?_, hexact s h.gift h.primary_ge h.auxiliary_ge haux, hμ⟩
+    refine ⟨h.gift, ?_, hyrun, hμ⟩
     by_cases h0 : H s.1 s.2.1 = 0
     · exact Or.inl h0
     · exact Or.inr (funext fun i ↦ sub_eq_zero.mp ((mul_eq_zero.mp (hzeros i)).resolve_right h0))
@@ -254,9 +254,8 @@ theorem exists_chart_characterization [Fintype P] [Fintype A] {R B : ℝ}
     refine ⟨ht, fun i ↦ by linarith [(hx i).1], fun j ↦ by rw [hy]; exact (hya j).1,
       by linarith, le_rfl, ?_, ?_, fun _ ↦ rfl⟩
     · intro i
-      have hi : 1 ≤ s.2.1 i := by linarith [(hx i).1]
-      have hf : chartPrimaryExcess H s i = 0 := by
-        rw [chartPrimaryExcess_eq hi]
+      have hf : F s i = 0 := by
+        rw [halign s ht (fun j ↦ by linarith [(hx j).1]) (hprim.trans hR.le) hy i]
         rcases hbranch with h0 | h5
         · simp [primaryExcess, h0]
         · simp [primaryExcess, h5]
