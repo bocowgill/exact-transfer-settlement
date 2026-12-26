@@ -2,6 +2,8 @@
 
 **Author:** Bo Cowgill
 
+Bo Cowgill reviewed and approved the formalization package.
+
 A gift can benefit the donor and hurt the recipient at competitive equilibrium. This
 project asks when that reversal can be delivered exactly if everyone must trade in
 whole numbers of lots with one common lot size.
@@ -24,9 +26,9 @@ and equilibrium prices in the settlement test may be arbitrary real prices.
 
 The formalization follows Sections 3–5 of the exact-settlement research note,
 *Can a transfer hurt its recipient in a market that settles in finite lots?*
-Codex assisted with the Lean formalization and package verification. The
-compared result is the arbitrary-polynomial Leontief theorem. Sections of the research
-note on binary lots and alternative utility classes are outside that result.
+Codex assisted with the Lean formalization. The compared result is the
+arbitrary-polynomial Leontief theorem. Sections of the research note on binary
+lots and alternative utility classes are outside that result.
 The arbitrary-enumerable-set formulation additionally uses a Diophantine
 representation theorem. [Arithmetic source](https://arxiv.org/abs/2611.16130v2)
 

@@ -37,7 +37,7 @@ automation:
     - method: "agent"
       framework: "OpenAI Codex"
       tool_setup: "Lean 4.36.0 and Mathlib."
-  notes: "Codex assisted with the Lean formalization and package verification."
+  notes: "Codex assisted with the Lean formalization."
   spend_usd: "not tracked"
 
 status:
@@ -55,8 +55,9 @@ fidelity:
     compared theorem.
 
 review:
-  status: "agent-reviewed"
-  notes: "Human review of the prepared snapshot is pending."
+  status: "author-verified"
+  reviewers: ["Bo Cowgill"]
+  notes: "Bo Cowgill reviewed and approved the formalization package."
 
 alignment:
   namespace: "ExactSettlement"
